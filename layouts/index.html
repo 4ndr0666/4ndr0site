@@ -1,74 +1,282 @@
 <!DOCTYPE html>
 <html lang="{{ site.LanguageCode | default "en-us" }}">
 <head>
-    <meta charset="utf-8">
-    <title>{{ .Site.Title }}</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.terminal/2.33.2/js/jquery.terminal.min.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/jquery.terminal/2.33.2/css/jquery.terminal.min.css" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
-
-    <style>
-        :root { 
-            --bg-dark-base: #050A0F; 
-            --accent-cyan: #00E5FF; 
-            --glow-cyan: rgba(0, 229, 255, 0.4);
-        }
-
-        body, html { 
-            margin: 0; 
-            padding: 0; 
-            width: 100%; 
-            height: 100%; 
-            background-color: var(--bg-dark-base); 
-            color: var(--accent-cyan); 
-            font-family: 'Roboto Mono', monospace; 
-            overflow: hidden; 
-        }
-
-        /* TERMINAL_MOUNT_POINT */
-        #cortex-terminal { 
-            position: absolute; 
-            top: 0; 
-            left: 0; 
-            height: 100%; 
-            width: 100%; 
-            z-index: 1000; 
-        }
-
-        /* CRT_SCANLINE_EMULATION_V2 */
-        body::after { 
-            content: " "; 
-            display: block; 
-            position: absolute; 
-            top: 0; left: 0; bottom: 0; right: 0; 
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%), 
-                        linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03)); 
-            z-index: 1001; 
-            background-size: 100% 2px, 3px 100%; 
-            pointer-events: none; 
-            opacity: 0.4;
-        }
-
-        /* HUD_TEXT_GLOW_ENFORCEMENT */
-        .terminal, .cmd, .terminal .cursor { 
-            text-shadow: 0 0 8px var(--glow-cyan); 
-            background-color: transparent !important; 
-        }
-
-        /* CUSTOM_SCROLLBAR */
-        .terminal-scroller::-webkit-scrollbar { width: 6px; }
-        .terminal-scroller::-webkit-scrollbar-track { background: var(--bg-dark-base); }
-        .terminal-scroller::-webkit-scrollbar-thumb { background: var(--accent-cyan); opacity: 0.3; }
-    </style>
+  <meta charset="utf-8">
+  <title>{{ .Site.Title }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{{ .Site.Params.description }}">
+  <link rel="icon" href="{{ "favicon.ico" | relURL }}">
+  <style>
+    :root {
+      --bg: #070c12;
+      --surface: #0d1520;
+      --surface-alt: #111c2b;
+      --border: #1e3248;
+      --text: #e2edf5;
+      --muted: #93adc2;
+      --accent: #00e5ff;
+      --accent-ink: #04131a;
+      --code-bg: #0a1018;
+      --radius: 6px;
+      --mono: ui-monospace, "JetBrains Mono", "Roboto Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+    .brand span { color: var(--accent); }
+    nav.topnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.15rem;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+    }
+    nav.topnav a { color: var(--muted); }
+    nav.topnav a:hover, nav.topnav a.primary-nav { color: var(--accent); }
+    .hero {
+      padding: 2.5rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .hero .subtitle {
+      margin: 0 0 1rem;
+      font-family: var(--mono);
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+    .hero p.bio {
+      margin: 0 0 1.5rem;
+      max-width: 72ch;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1.05rem;
+      border-radius: var(--radius);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      background: #4eedff;
+      border-color: #4eedff;
+      color: var(--accent-ink);
+    }
+    section { padding: 2rem 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 {
+      margin: 0 0 1.1rem;
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .card h3 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .card .meta {
+      margin-top: auto;
+      padding-top: 0.55rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+    .links-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.65rem;
+    }
+    .links-list li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.7rem 0.95rem;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+    }
+    footer {
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
 </head>
-<body class="4ndr0-terminal-env">
-    
-    <div id="cortex-terminal"></div>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">4ndr0666 <span>//</span> Cortex</div>
+      <nav class="topnav" aria-label="Primary">
+        <a class="primary-nav" href="{{ "suite/" | relURL }}">4NDR0SUITE</a>
+        <a href="{{ "cheatsheets/" | relURL }}">Cheat Sheets</a>
+        <a href="https://github.com/4ndr0666/gpt/tree/main/documentation/white_paper" target="_blank" rel="noreferrer">White Papers</a>
+        <a href="https://github.com/4ndr0666" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="{{ "terminal/" | relURL }}" title="Interactive CLI Console">Terminal</a>
+      </nav>
+    </header>
 
-    {{ partial "index_terminal_logic.html" . }}
-    
+    <main>
+      <section class="hero">
+        <h1>Alejandro V Gutierrez <span style="color:var(--muted);font-weight:400;">(4ndr0666)</span></h1>
+        <p class="subtitle">Independent AI Security, Red-Team, Formal Verification &amp; Systems Researcher</p>
+        <p class="bio">
+          Researching adversarial LLM security, formal verification of agentic privilege boundaries,
+          fail-closed instance-continuity protocols, and proxy-vs-mesa objective evaluation alongside
+          sovereign Arch Linux, Rust, and browser security tooling.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="{{ "suite/" | relURL }}">Launch 4NDR0SUITE &rarr;</a>
+          <a class="btn" href="{{ "cheatsheets/" | relURL }}">Cheat Sheets</a>
+          <a class="btn" href="https://orcid.org/0009-0008-0976-3895" target="_blank" rel="noreferrer">ORCID: 0009-0008-0976-3895</a>
+          <a class="btn" href="{{ "terminal/" | relURL }}">Cortex Terminal</a>
+        </div>
+      </section>
+
+      <section aria-labelledby="research-heading">
+        <h2 id="research-heading">Flagship Research &amp; Engineering</h2>
+        <div class="grid">
+          <article class="card">
+            <h3><a href="https://github.com/4ndr0666/4NDR0MEDA" target="_blank" rel="noreferrer">4NDR0MEDA</a></h3>
+            <p>Standalone verifiable instance-continuity protocol (PROTOCOL.md v1.5 A13) with recomputed SHA-256 manifests and anchor chains.</p>
+            <div class="meta">Apache-2.0 · Continuity &amp; Custody</div>
+          </article>
+          <article class="card">
+            <h3><a href="https://github.com/4ndr0666/sipe" target="_blank" rel="noreferrer">SIPE (Paper 3)</a></h3>
+            <p>Skill-Induced Privilege Escalation: reproducible RFC 9728/8414 agentic exploit harness paired with zero-sorry Lean 4 kernel witnesses.</p>
+            <div class="meta">Apache-2.0 · Lean 4 &amp; Red-Team</div>
+          </article>
+          <article class="card">
+            <h3><a href="https://github.com/4ndr0666/4ndr0net" target="_blank" rel="noreferrer">4ndr0net</a></h3>
+            <p>Phase Tensor Engine (PTE) activation telemetry, Lean 4 formal proofs, and fail-closed ingestion pipelines for R_proxy vs. O_mesa evaluation.</p>
+            <div class="meta">Apache-2.0 · Mechanistic Eval</div>
+          </article>
+          <article class="card">
+            <h3><a href="https://github.com/4ndr0666/repoforge" target="_blank" rel="noreferrer">repoforge</a></h3>
+            <p>Ephemeral, egress-governed Rust repository verification harness with Ed25519-signed manifest drops and localhost workbench.</p>
+            <div class="meta">Apache-2.0 · Rust / Axum</div>
+          </article>
+          <article class="card">
+            <h3><a href="https://github.com/4ndr0666/gpt" target="_blank" rel="noreferrer">gpt (27★)</a></h3>
+            <p>Adversarial LLM red-teaming archive, classical and quantum evaluation frameworks, empirical receipts, and white papers.</p>
+            <div class="meta">Apache-2.0 · White Papers &amp; PoCs</div>
+          </article>
+          <article class="card">
+            <h3><a href="https://github.com/4ndr0666/userscripts" target="_blank" rel="noreferrer">userscripts (46★)</a></h3>
+            <p>These are my tools, the 4ndr0tools: sovereign browser automation, OPSEC, and engagement userscript suite.</p>
+            <div class="meta">MIT · Browser Tooling</div>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="resources-heading">
+        <h2 id="resources-heading">Interactive Surfaces &amp; References</h2>
+        <ul class="links-list">
+          <li><a href="{{ "suite/" | relURL }}">/suite/</a> — 4NDR0SUITE Local Toolbench</li>
+          <li><a href="{{ "cheatsheets/" | relURL }}">/cheatsheets/</a> — Technical &amp; SSH References</li>
+          <li><a href="{{ "terminal/" | relURL }}">/terminal/</a> — 4NDR0666OS CLI (<code>startx</code> / <code>exit</code>)</li>
+          <li><a href="{{ "payloads/redacted.jsonl.gz" | relURL }}">swarmtraces dataset</a> — Redacted JSONL Archive</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <span>{{ .Site.Params.copyright }}</span>
+      <span><a href="https://github.com/4ndr0666" target="_blank" rel="noreferrer">github.com/4ndr0666</a></span>
+    </footer>
+  </div>
 </body>
 </html>

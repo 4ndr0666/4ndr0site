@@ -6,31 +6,44 @@ jQuery(document).ready(function($) {
     }
 
     const greeting = `{{ .Site.Params.terminal.greeting | safeJS }}` || "4NDR0666OS v5.0.0-Ψ :: SYSTEM_STABILIZED";
-    
+
     /* TERMINAL_ENGINE_INIT */
     const term = $('#cortex-terminal').terminal({
         help: function() {
             this.echo("\n[[b;white;]-- OPERATIONAL_COMMANDS --]");
-            this.echo("  [[b;cyan;]startx]\t- AUTHORIZE_GUI_BOOT");
+            this.echo("  [[b;cyan;]startx]\t- BOOT_PERSONAL_DIR (/personal/)");
+            this.echo("  [[b;cyan;]suite]\t- LAUNCH_4NDR0SUITE (/suite/)");
+            this.echo("  [[b;cyan;]home]\t- RESEARCHER_LANDING (/)");
             this.echo("  [[b;cyan;]whois]\t- IDENTITY_QUERY");
+            this.echo("  [[b;cyan;]exit]\t- RETURN_TO_GITHUB (github.com/4ndr0666)");
             this.echo("  [[b;cyan;]clear]\t- PURGE_BUFFER");
             this.echo("  [[b;cyan;]help]\t- DISPLAY_PROTOCOLS\n");
         },
         whois: function() {
             this.echo("\n[[b;grey;]Operator:]\t{{ .Site.Params.author }}");
             this.echo("[[b;grey;]Cortex:]\t\tONLINE");
-            this.echo("[[b;grey;]Status:]\t\tLEVEL_6_ENCRYPTION_ACTIVE\n");
+            this.echo("[[b;grey;]ORCID:]\t\t0009-0008-0976-3895\n");
         },
         startx: function() {
-            this.echo("\n[[b;cyan;]>> BYPASSING_CLI... INITIALIZING_GUI_LAYER]");
+            this.echo("\n[[b;cyan;]>> BYPASSING_CLI... BOOTING_PERSONAL_WORKSPACE]");
             let i = 0;
             const loader = setInterval(() => {
                 this.set_prompt("[" + "#".repeat(i) + "-".repeat(20 - i) + "] " + (i * 5) + "%");
                 if (i++ >= 20) {
                     clearInterval(loader);
-                    window.location.href = "{{ `posts/` | relURL }}";
+                    window.location.href = "{{ `personal/` | relURL }}";
                 }
             }, 35);
+        },
+        suite: function() {
+            window.location.href = "{{ `suite/` | relURL }}";
+        },
+        home: function() {
+            window.location.href = "{{ `` | relURL }}";
+        },
+        exit: function() {
+            this.echo("\n[[b;red;]>> DE-AUTHORIZING_SESSION -> github.com/4ndr0666]");
+            window.location.href = "{{ .Site.Params.terminal.exitLocation | default `https://github.com/4ndr0666` }}";
         },
         clear: function() { this.clear(); }
     }, {
@@ -49,13 +62,12 @@ jQuery(document).ready(function($) {
     /* IP_SCAN_HANDSHAKE */
     fetch('https://api.ipify.org?format=json')
         .then(res => res.json())
-        .then(data => { 
-            if(data.ip) {
-                term.set_prompt(`4ndr0666@${data.ip} > `); 
+        .then(data => {
+            if (data.ip) {
+                term.set_prompt(`4ndr0666@${data.ip} > `);
             }
         })
         .catch(() => {
-            /* Fallback on network timeout */
             term.set_prompt('4ndr0666@offline > ');
         });
 });

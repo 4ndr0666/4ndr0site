@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="{{ site.LanguageCode | default "en-us" }}">
+<head>
+  <meta charset="utf-8">
+  <title>Cheat Sheets | {{ .Site.Title }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="{{ "favicon.ico" | relURL }}">
+  <style>
+    :root { --bg:#070c12; --surface:#0d1520; --border:#1e3248; --text:#e2edf5; --muted:#93adc2; --accent:#00e5ff; --mono:ui-monospace, "Roboto Mono", monospace; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:var(--mono); line-height:1.6; }
+    a { color:var(--accent); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    .wrap { max-width:920px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem; padding-bottom:1rem; border-bottom:1px solid var(--border); margin-bottom:2rem; }
+    h1 { margin:0; font-size:1.25rem; }
+    ul { list-style:none; padding:0; margin:0; display:grid; gap:0.65rem; }
+    li { background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.8rem 1rem; }
+    .muted { color:var(--muted); font-size:0.88rem; display:block; margin-top:0.2rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Cheat Sheets &amp; Technical References</h1>
+      <nav>
+        <a href="{{ "" | relURL }}">Home</a> ·
+        <a href="{{ "suite/" | relURL }}">4NDR0SUITE</a> ·
+        <a href="{{ "terminal/" | relURL }}">Terminal</a>
+      </nav>
+    </header>
+    <ul>
+      {{- range (where .Site.RegularPages "File.ContentBaseName" "Ssh_cheater") }}
+      <li>
+        <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        <span class="muted">SSH tunneling, key management, and systems administration quick reference.</span>
+      </li>
+      {{- end }}
+    </ul>
+  </div>
+</body>
+</html>

@@ -35,7 +35,7 @@ logoWidth = 248
 logoHeight = 50
 favicon = "favicon.ico"
 author = "4ndr0666"
-description = "Weaponized Static Interface"
+description = "Independent AI Security, Formal Verification & Systems Research"
 copyright = "Copyright © 2026 4ndr0666"
 og_image = "images/bannerbackground.webp"
 mainSections = ["posts"]
@@ -64,7 +64,8 @@ greeting = """
 Ψ-SYSTEM_ONLINE!
 
 Please enter your credentials:"""
-exitLocation = "/"
+startxLocation = "/personal/"
+exitLocation = "https://github.com/4ndr0666"
 
 [params.widgets]
 sidebar = ["toc"]
@@ -162,3 +163,9 @@ name = "Terms & Conditions"
     disableLatLong = true
     excludeFields = ''
     includeFields = ''
+
+[[cascade]]
+  [cascade.sitemap]
+    disable = true
+  [cascade._target]
+    path = "{/posts/**,/downloads*,/recommendations*,/videos*,/personal/**}"
