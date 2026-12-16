@@ -1,3 +1,4 @@
+{{ partial "fonts.html" . }}
 {{ $styles := slice }}
 
 {{ with resources.Get "scss/style.scss" }}
@@ -274,5 +275,13 @@
     .4ndr0-header, .4ndr0-footer, .glass-panel, header, footer, .navbar, .navigation {
       background-color: rgba(10, 19, 26, 0.95) !important;
     }
+  }
+
+  /* 4NDR0666OS :: HEADING TYPOGRAPHY (Cinzel Decorative H1 / Orbitron H3) */
+  h1, .h1 {
+    font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif !important;
+  }
+  h2, .h2, h3, .h3 {
+    font-family: 'Orbitron', var(--primary_font), monospace !important;
   }
 </style>

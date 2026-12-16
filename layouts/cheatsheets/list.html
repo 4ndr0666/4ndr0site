@@ -2,40 +2,103 @@
 <html lang="{{ site.LanguageCode | default "en-us" }}">
 <head>
   <meta charset="utf-8">
-  <title>Cheat Sheets | {{ .Site.Title }}</title>
+  <title>Linux Command Reference | {{ .Site.Title }}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="{{ "favicon.ico" | relURL }}">
+  {{ partial "fonts.html" . }}
   <style>
-    :root { --bg:#070c12; --surface:#0d1520; --border:#1e3248; --text:#e2edf5; --muted:#93adc2; --accent:#00e5ff; --mono:ui-monospace, "Roboto Mono", monospace; }
+    :root {
+      --bg:#070c12;
+      --surface:#0d1520;
+      --surface-alt:#111c2b;
+      --border:#1e3248;
+      --text:#e2edf5;
+      --muted:#93adc2;
+      --accent:#00e5ff;
+      --accent-ink:#04131a;
+      --font-brand:"Cinzel Decorative", "Cinzel", Georgia, serif;
+      --font-display:"Orbitron", ui-monospace, monospace;
+      --mono:ui-monospace, "JetBrains Mono", "Roboto Mono", monospace;
+    }
     * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:var(--mono); line-height:1.6; }
+    html, body { height: 100%; margin:0; background:var(--bg); color:var(--text); font-family:var(--mono); line-height:1.5; }
     a { color:var(--accent); text-decoration:none; }
     a:hover { text-decoration:underline; }
-    .wrap { max-width:920px; margin:0 auto; padding:2rem 1.25rem 4rem; }
-    header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem; padding-bottom:1rem; border-bottom:1px solid var(--border); margin-bottom:2rem; }
-    h1 { margin:0; font-size:1.25rem; }
-    ul { list-style:none; padding:0; margin:0; display:grid; gap:0.65rem; }
-    li { background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.8rem 1rem; }
-    .muted { color:var(--muted); font-size:0.88rem; display:block; margin-top:0.2rem; }
+    a:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .shell { display:flex; flex-direction:column; min-height:100vh; max-width:1280px; margin:0 auto; padding:1.25rem 1.25rem 1.5rem; gap:0.9rem; }
+    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.85rem; padding-bottom:0.85rem; border-bottom:1px solid var(--border); }
+    h1 { margin:0; font-family:var(--font-brand); font-size:clamp(1.25rem, 2.4vw, 1.7rem); letter-spacing:0.04em; color:var(--text); }
+    nav.top-links { display:flex; flex-wrap:wrap; gap:1rem; font-size:0.86rem; }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.65rem 0.9rem; }
+    .toolbar h3 { margin:0; font-family:var(--font-display); font-size:0.8rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); }
+    .tab-row { display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center; }
+    .tab-btn { background:var(--surface-alt); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:0.35rem 0.7rem; font-family:var(--mono); font-size:0.8rem; cursor:pointer; }
+    .tab-btn:hover, .tab-btn[aria-pressed="true"] { border-color:var(--accent); color:var(--accent); }
+    .local-strip { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.6rem 0.9rem; font-size:0.84rem; }
+    .local-strip h3 { margin:0; font-family:var(--font-display); font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); }
+    .frame-wrap { flex:1 1 auto; display:flex; flex-direction:column; border:1px solid var(--border); border-radius:6px; overflow:hidden; background:#0b1118; min-height:74vh; }
+    .lcl-frame { width:100%; flex:1 1 auto; min-height:74vh; border:0; background:#111; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="shell">
     <header>
-      <h1>Cheat Sheets &amp; Technical References</h1>
-      <nav>
-        <a href="{{ "" | relURL }}">Home</a> ·
-        <a href="{{ "suite/" | relURL }}">4NDR0SUITE</a>
+      <h1>Linux Command Reference</h1>
+      <nav class="top-links" aria-label="Navigation">
+        <a href="{{ "" | relURL }}">Home</a>
+        <a href="{{ "suite/" | relURL }}">4NDR0TOOLS</a>
+        <a href="https://linuxcommandlibrary.com/" target="_blank" rel="noreferrer">linuxcommandlibrary.com &nearr;</a>
       </nav>
     </header>
-    <ul>
+
+    <div class="local-strip">
+      <h3>Local Reference</h3>
       {{- range (where .Site.RegularPages "File.ContentBaseName" "Ssh_cheater") }}
-      <li>
+      <div>
         <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-        <span class="muted">SSH tunneling, key management, and systems administration quick reference.</span>
-      </li>
+        <span style="color:var(--muted);"> — SSH tunneling, key management &amp; sysadmin quick reference</span>
+      </div>
       {{- end }}
-    </ul>
+    </div>
+
+    <div class="toolbar">
+      <h3>Linux Command Library (Live Embed)</h3>
+      <div class="tab-row" role="group" aria-label="Linux Command Library sections">
+        <button type="button" class="tab-btn" data-src="https://linuxcommandlibrary.com/" aria-pressed="true">Commands</button>
+        <button type="button" class="tab-btn" data-src="https://linuxcommandlibrary.com/basics" aria-pressed="false">Basics</button>
+        <button type="button" class="tab-btn" data-src="https://linuxcommandlibrary.com/basic/oneliners" aria-pressed="false">One-Liners</button>
+        <a class="tab-btn" id="lcl-external" href="https://linuxcommandlibrary.com/" target="_blank" rel="noreferrer">Open External &nearr;</a>
+      </div>
+    </div>
+
+    <div class="frame-wrap">
+      <iframe
+        id="lcl-frame"
+        class="lcl-frame"
+        src="https://linuxcommandlibrary.com/"
+        title="Linux Command Library"
+        loading="lazy"
+        referrerpolicy="no-referrer"
+      ></iframe>
+    </div>
   </div>
+
+  <script>
+  (function () {
+    const frame = document.getElementById('lcl-frame');
+    const ext = document.getElementById('lcl-external');
+    const btns = document.querySelectorAll('.tab-btn[data-src]');
+    if (!frame || !btns.length) return;
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const url = btn.getAttribute('data-src');
+        if (!url) return;
+        frame.src = url;
+        if (ext) ext.href = url;
+        btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+      });
+    });
+  })();
+  </script>
 </body>
 </html>

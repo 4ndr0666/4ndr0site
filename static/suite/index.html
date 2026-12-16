@@ -372,6 +372,51 @@
       align-items: start;
     }
 
+    .suite-workstation.is-rail-collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .suite-workstation.is-rail-collapsed > .rail-plate {
+      display: none;
+    }
+
+    .rail-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-family: var(--font-display);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--emitter);
+      background: transparent;
+      border: 0;
+    }
+
+    .rail-toggle-btn:hover {
+      color: var(--metal-100);
+    }
+
+    .rail-mini-btn {
+      background: transparent;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 3px;
+      color: var(--emitter);
+      font-family: var(--font-data);
+      font-size: 11px;
+      line-height: 1;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .rail-mini-btn:hover {
+      border-color: var(--emitter);
+      background: rgba(0, 229, 255, 0.12);
+    }
+
     .panel-label {
       display: flex;
       align-items: center;
@@ -1806,17 +1851,19 @@
         <div id="status-active-tool" class="header-active-tool">Custom Search</div>
 
         <div class="header-actions" aria-label="Suite telemetry">
+          <button type="button" id="rail-toggle-btn" class="telemetry-chip chamfer-box rail-toggle-btn" aria-expanded="true" aria-controls="tool-rail-aside" title="Toggle sidebar (Ctrl+B)">&#9664; RAIL</button>
           <span class="telemetry-chip chamfer-box">MODULES <strong id="status-module-count">8</strong></span>
           <span class="telemetry-chip chamfer-box">STORAGE <strong id="status-storage-mode">LOCAL</strong></span>
         </div>
       </header>
 
       <!-- 2. TWO-COLUMN WORKSTATION -->
-      <div class="suite-workstation">
+      <div id="suite-workstation" class="suite-workstation">
         <!-- LEFT RAIL: TOOL REGISTRY -->
-        <aside class="rail-plate chamfer-box" aria-label="Tool registry navigation">
+        <aside id="tool-rail-aside" class="rail-plate chamfer-box" aria-label="Tool registry navigation">
           <div class="panel-label" style="margin-bottom: 0;">
             <span>TOOL REGISTRY <span class="panel-slash">//</span> SLOTS</span>
+            <button type="button" id="rail-collapse-btn" class="rail-mini-btn" aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+B)">&#9664;</button>
           </div>
           <label for="tool-filter-input" class="sr-only">Filter tools</label>
           <input
@@ -3326,9 +3373,47 @@
 
       window.addEventListener('hashchange', () => activateTool(window.location.hash, false));
 
+      const suiteWorkstation = document.getElementById('suite-workstation');
+      const railToggleBtn = document.getElementById('rail-toggle-btn');
+      const railCollapseBtn = document.getElementById('rail-collapse-btn');
+      const RAIL_STORAGE_KEY = '4ndr0suite_rail_collapsed';
+
+      function setRailCollapsed(collapsed, persist = true) {
+        if (!suiteWorkstation) return;
+        suiteWorkstation.classList.toggle('is-rail-collapsed', Boolean(collapsed));
+        if (railToggleBtn) {
+          railToggleBtn.setAttribute('aria-expanded', String(!collapsed));
+          railToggleBtn.innerHTML = collapsed ? '&#9654; RAIL' : '&#9664; RAIL';
+        }
+        if (persist) {
+          try { localStorage.setItem(RAIL_STORAGE_KEY, collapsed ? '1' : '0'); } catch (_) {}
+        }
+      }
+
+      try {
+        if (localStorage.getItem(RAIL_STORAGE_KEY) === '1') {
+          setRailCollapsed(true, false);
+        }
+      } catch (_) {}
+
+      if (railToggleBtn) {
+        railToggleBtn.addEventListener('click', () => {
+          const isCollapsed = suiteWorkstation && suiteWorkstation.classList.contains('is-rail-collapsed');
+          setRailCollapsed(!isCollapsed, true);
+        });
+      }
+      if (railCollapseBtn) {
+        railCollapseBtn.addEventListener('click', () => setRailCollapsed(true, true));
+      }
+
       document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
           e.preventDefault();
+          const isCollapsed = suiteWorkstation && suiteWorkstation.classList.contains('is-rail-collapsed');
+          setRailCollapsed(!isCollapsed, true);
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          setRailCollapsed(false, true);
           shellEls.filterInput.focus();
           shellEls.filterInput.select();
         } else if (e.altKey && /^[1-8]$/.test(e.key)) {
