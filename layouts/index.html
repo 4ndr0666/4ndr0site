@@ -488,14 +488,12 @@
       letter-spacing: 0.06em;
     }
 
-    /* 4. Footer Plate with Bottom-Right Cortex CLI */
+    /* 4. Footer Plate with Full-Width Cortex CLI & Flashing Block Cursor */
     .footer-plate {
       padding: 14px 18px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 14px;
+      flex-direction: column;
+      gap: 10px;
       font-family: var(--font-data);
       font-size: 11.5px;
       color: var(--text-secondary);
@@ -505,13 +503,20 @@
       --plate: var(--brushed-grain), linear-gradient(180deg, #111b22 0%, #090e12 100%);
     }
 
-    .footer-right {
+    .footer-cli-stack {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
       gap: 7px;
-      margin-left: auto;
-      max-width: 100%;
+      width: 100%;
+    }
+
+    .footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
     }
 
     .cli-out {
@@ -520,21 +525,22 @@
       color: var(--emitter);
       background: #060a0d;
       border: 1px solid var(--emitter-shadow);
-      padding: 5px 10px;
-      max-width: 100%;
+      padding: 6px 12px;
+      width: 100%;
       word-break: break-word;
-      text-align: right;
+      text-align: left;
     }
 
     .cli-form {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
+      width: 100%;
       background: #060a0d;
       border: 1px solid var(--metal-700);
-      padding: 5px 10px;
-      max-width: 100%;
+      padding: 8px 12px;
       box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8);
+      cursor: text;
     }
 
     .cli-form:focus-within {
@@ -545,9 +551,18 @@
     .cli-prompt {
       color: var(--emitter);
       font-family: var(--font-data);
-      font-size: 11.5px;
+      font-size: 12px;
       white-space: nowrap;
       user-select: none;
+      flex-shrink: 0;
+    }
+
+    .cli-input-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      min-width: 0;
     }
 
     .cli-input {
@@ -555,14 +570,35 @@
       border: 0;
       color: var(--metal-100);
       font-family: var(--font-data);
-      font-size: 11.5px;
-      width: 15ch;
-      min-width: 10ch;
+      font-size: 12px;
+      line-height: 1.4;
+      width: 100%;
+      min-width: 0;
       padding: 0;
+      caret-color: transparent;
     }
 
     .cli-input:focus { outline: none; }
     .cli-input::placeholder { color: var(--text-disabled); }
+    .cli-input:placeholder-shown { text-indent: 1.25ch; }
+
+    .cli-cursor {
+      position: absolute;
+      left: calc(var(--pos, 0) * 1ch);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0.65em;
+      height: 1.15em;
+      background: var(--emitter);
+      box-shadow: 0 0 8px rgba(21, 255, 255, 0.78);
+      pointer-events: none;
+      animation: cli-blink 1.05s steps(1, end) infinite;
+    }
+
+    @keyframes cli-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
 
     /* UNIX ANSI modal triggered by `clear` */
     .unix-modal {
@@ -726,13 +762,18 @@
       </main>
 
       <footer class="footer-plate chamfer-box">
-        <span>{{ .Site.Params.copyright }}</span>
-        <div class="footer-right">
+        <div class="footer-cli-stack">
           <div id="cli-out" class="cli-out" aria-live="polite" hidden></div>
           <form id="cortex-cli" class="cli-form" autocomplete="off">
             <label for="cli-input" class="cli-prompt">4ndr0666@cortex &gt;</label>
-            <input id="cli-input" class="cli-input" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Cortex command input" placeholder="help">
+            <span class="cli-input-wrap">
+              <input id="cli-input" class="cli-input" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Cortex command input" placeholder="help">
+              <span id="cli-cursor" class="cli-cursor" aria-hidden="true"></span>
+            </span>
           </form>
+        </div>
+        <div class="footer-meta">
+          <span>{{ .Site.Params.copyright }}</span>
           <span><a href="https://github.com/4ndr0666" target="_blank" rel="noreferrer">github.com/4ndr0666</a></span>
         </div>
       </footer>
@@ -745,10 +786,26 @@
   (function () {
     const form = document.getElementById('cortex-cli');
     const input = document.getElementById('cli-input');
+    const cursor = document.getElementById('cli-cursor');
     const out = document.getElementById('cli-out');
     const modal = document.getElementById('unix-modal');
     const closeBtn = document.getElementById('unix-close');
     if (!form || !input || !out) return;
+
+    function syncCursor() {
+      if (!cursor) return;
+      const pos = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+      cursor.style.setProperty('--pos', String(pos));
+    }
+
+    form.addEventListener('click', function () {
+      input.focus();
+      syncCursor();
+    });
+    ['input', 'keyup', 'click', 'focus', 'blur', 'select'].forEach(function (ev) {
+      input.addEventListener(ev, syncCursor);
+    });
+    syncCursor();
 
     const routes = {
       startx: "{{ "categories/synthetics/" | relURL }}",
@@ -806,7 +863,7 @@
         if (!val) return;
         const hits = visibleCommands.filter(function (c) { return c.startsWith(val); });
         if (hits.length === 1) {
-          input.value = hits[0];
+          input.value = hits[0]; syncCursor();
         } else if (hits.length > 1) {
           showOut(hits.join(' · '));
         }
@@ -814,16 +871,16 @@
         if (history.length && histIdx > 0) {
           e.preventDefault();
           histIdx -= 1;
-          input.value = history[histIdx];
+          input.value = history[histIdx]; syncCursor();
         }
       } else if (e.key === 'ArrowDown') {
         if (history.length && histIdx < history.length - 1) {
           e.preventDefault();
           histIdx += 1;
-          input.value = history[histIdx];
+          input.value = history[histIdx]; syncCursor();
         } else if (histIdx === history.length - 1) {
           histIdx = history.length;
-          input.value = '';
+          input.value = ''; syncCursor();
         }
       }
     });
@@ -832,7 +889,7 @@
       e.preventDefault();
       const raw = input.value.trim();
       const cmd = raw.toLowerCase().split(/\s+/)[0] || '';
-      input.value = '';
+      input.value = ''; syncCursor();
       if (!cmd) return;
       history.push(raw);
       histIdx = history.length;
