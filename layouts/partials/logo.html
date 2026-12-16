@@ -1,4 +1,5 @@
-<a href="https://4ndr0chat.vercel.app/" class="navbar-brand 4ndr0-logo-wrapper" aria-label="Chat Uplink">
+{{ $isNeutral := and .File (eq .File.ContentBaseName "Ssh_cheater") }}
+<a href="{{ if $isNeutral }}{{ "" | relURL }}{{ else }}https://4ndr0chat.vercel.app/{{ end }}" class="navbar-brand 4ndr0-logo-wrapper" aria-label="{{ if $isNeutral }}Home{{ else }}Chat Uplink{{ end }}">
   <svg 
     viewBox="0 0 128 128" 
     xmlns="http://www.w3.org/2000/svg" 

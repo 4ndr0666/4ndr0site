@@ -2,52 +2,12 @@
 <html lang="{{ site.LanguageCode | default "en-us" }}">
 <head>
   <meta charset="utf-8">
-  <title>Personal Workspace | {{ .Site.Title }}</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirecting | {{ .Site.Title }}</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" href="{{ "favicon.ico" | relURL }}">
-  <style>
-    :root { --bg:#070c12; --surface:#0d1520; --border:#1e3248; --text:#e2edf5; --muted:#93adc2; --accent:#00e5ff; --mono:ui-monospace, "Roboto Mono", monospace; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:var(--mono); line-height:1.6; }
-    a { color:var(--accent); text-decoration:none; }
-    a:hover { text-decoration:underline; }
-    .wrap { max-width:920px; margin:0 auto; padding:2rem 1.25rem 4rem; }
-    header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem; padding-bottom:1rem; border-bottom:1px solid var(--border); margin-bottom:2rem; }
-    h1 { margin:0; font-size:1.25rem; }
-    h2 { margin:2rem 0 0.75rem; font-size:1rem; color:var(--accent); }
-    ul { list-style:none; padding:0; margin:0; display:grid; gap:0.5rem; }
-    li { background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:0.65rem 0.9rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; }
-    .muted { color:var(--muted); font-size:0.85rem; }
-  </style>
+  <meta http-equiv="refresh" content="0; url={{ "categories/synthetics/" | relURL }}">
+  <script>window.location.replace("{{ "categories/synthetics/" | relURL }}");</script>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <h1>4NDR0666 // Personal Workspace (<code>startx</code>)</h1>
-      <nav>
-        <a href="{{ "" | relURL }}">/home</a> ·
-        <a href="{{ "suite/" | relURL }}">/suite</a> ·
-        <a href="{{ "terminal/" | relURL }}">/terminal</a> ·
-        <a href="https://github.com/4ndr0666">exit</a>
-      </nav>
-    </header>
-
-    <h2>Posts &amp; Notes</h2>
-    <ul>
-      {{- range (where .Site.RegularPages "Section" "posts") }}
-      <li><a href="{{ .RelPermalink }}">{{ .Title }}</a><span class="muted">{{ .RelPermalink }}</span></li>
-      {{- end }}
-    </ul>
-
-    <h2>Existing Pages &amp; Tools</h2>
-    <ul>
-      <li><a href="{{ "downloads/" | relURL }}">Payloads &amp; Digital Assets</a><span class="muted">/downloads/</span></li>
-      <li><a href="{{ "tools/4ndr0-editor/" | relURL }}">4NDR0-Editor</a><span class="muted">/tools/4ndr0-editor/</span></li>
-      <li><a href="{{ "recommendations/" | relURL }}">Recommendations</a><span class="muted">/recommendations/</span></li>
-      <li><a href="{{ "videos/" | relURL }}">Videos</a><span class="muted">/videos/</span></li>
-      <li><a href="{{ "payloads/redacted.jsonl.gz" | relURL }}">swarmtraces redacted.jsonl.gz</a><span class="muted">/payloads/redacted.jsonl.gz</span></li>
-    </ul>
-  </div>
+<body style="background:#070c12;color:#e2edf5;font-family:monospace;padding:2rem;">
+  <p>Redirecting to <a style="color:#00e5ff;" href="{{ "categories/synthetics/" | relURL }}">{{ "categories/synthetics/" | relURL }}</a>…</p>
 </body>
 </html>

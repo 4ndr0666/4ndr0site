@@ -64,8 +64,8 @@ greeting = """
 Ψ-SYSTEM_ONLINE!
 
 Please enter your credentials:"""
-startxLocation = "/personal/"
-exitLocation = "https://github.com/4ndr0666"
+startxLocation = "/categories/synthetics/"
+exitLocation = "/suite/"
 
 [params.widgets]
 sidebar = ["toc"]
@@ -95,6 +95,12 @@ title = "<strong>4NDR0666OS</strong><br>CORTEX UPLINK<br> SYSTEM NOMINAL."
 image = "images/4ndr0arch.png"
 
 # --- NAVIGATION MENU ---
+[[menu.main]]
+identifier = "landing"
+weight = 0
+url = "/"
+name = "Landing"
+
 [[menu.main]]
 identifier = "gui"
 weight = 1
@@ -167,5 +173,5 @@ name = "Terms & Conditions"
 [[cascade]]
   [cascade.sitemap]
     disable = true
-  [cascade._target]
-    path = "{/posts/**,/downloads*,/recommendations*,/videos*,/personal/**}"
+  [cascade.target]
+    path = "{/posts/**,/categories/**,/tags/**,/downloads*,/recommendations*,/videos*,/personal/**,/terminal/**}"

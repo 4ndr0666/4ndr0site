@@ -33,14 +33,14 @@
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    a:focus-visible, button:focus-visible {
+    a:focus-visible, button:focus-visible, input:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
     .wrap {
       max-width: 960px;
       margin: 0 auto;
-      padding: 2rem 1.25rem 4rem;
+      padding: 2rem 1.25rem 3.5rem;
     }
     header.topbar {
       display: flex;
@@ -189,10 +189,129 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 0.75rem;
+      align-items: flex-end;
+      gap: 1rem;
       font-family: var(--mono);
       font-size: 0.82rem;
       color: var(--muted);
+    }
+    .footer-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.45rem;
+      margin-left: auto;
+      max-width: 100%;
+    }
+    .cli-out {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.35rem 0.65rem;
+      max-width: 100%;
+      word-break: break-word;
+      text-align: right;
+    }
+    .cli-form {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.3rem 0.6rem;
+      max-width: 100%;
+    }
+    .cli-form:focus-within {
+      border-color: var(--accent);
+    }
+    .cli-prompt {
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .cli-input {
+      background: transparent;
+      border: 0;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      width: 15ch;
+      min-width: 10ch;
+      padding: 0;
+    }
+    .cli-input:focus {
+      outline: none;
+    }
+    .cli-input::placeholder {
+      color: var(--muted);
+      opacity: 0.7;
+    }
+    /* UNIX ANSI modal triggered by `clear` */
+    .unix-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(4, 9, 15, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .unix-modal[hidden] {
+      display: none;
+    }
+    .unix-dialog {
+      background: #050a0f;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      max-width: min(96vw, 760px);
+      max-height: 92vh;
+      overflow: auto;
+      padding: 0.85rem 1.1rem 1.1rem;
+    }
+    .unix-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .unix-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      cursor: pointer;
+    }
+    .unix-close:hover {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+    .unix-ansi {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: clamp(0.55rem, 1.35vw, 0.82rem);
+      line-height: 1.15;
+      white-space: pre;
+      color: #ffffff;
+      background: #000000;
+      padding: 0.75rem;
+      border-radius: 4px;
+      overflow-x: auto;
     }
   </style>
 </head>
@@ -205,7 +324,6 @@
         <a href="{{ "cheatsheets/" | relURL }}">Cheat Sheets</a>
         <a href="https://github.com/4ndr0666/gpt/tree/main/documentation/white_paper" target="_blank" rel="noreferrer">White Papers</a>
         <a href="https://github.com/4ndr0666" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="{{ "terminal/" | relURL }}" title="Interactive CLI Console">Terminal</a>
       </nav>
     </header>
 
@@ -222,7 +340,6 @@
           <a class="btn btn-primary" href="{{ "suite/" | relURL }}">Launch 4NDR0SUITE &rarr;</a>
           <a class="btn" href="{{ "cheatsheets/" | relURL }}">Cheat Sheets</a>
           <a class="btn" href="https://orcid.org/0009-0008-0976-3895" target="_blank" rel="noreferrer">ORCID: 0009-0008-0976-3895</a>
-          <a class="btn" href="{{ "terminal/" | relURL }}">Cortex Terminal</a>
         </div>
       </section>
 
@@ -267,7 +384,6 @@
         <ul class="links-list">
           <li><a href="{{ "suite/" | relURL }}">/suite/</a> — 4NDR0SUITE Local Toolbench</li>
           <li><a href="{{ "cheatsheets/" | relURL }}">/cheatsheets/</a> — Technical &amp; SSH References</li>
-          <li><a href="{{ "terminal/" | relURL }}">/terminal/</a> — 4NDR0666OS CLI (<code>startx</code> / <code>exit</code>)</li>
           <li><a href="{{ "payloads/redacted.jsonl.gz" | relURL }}">swarmtraces dataset</a> — Redacted JSONL Archive</li>
         </ul>
       </section>
@@ -275,8 +391,144 @@
 
     <footer>
       <span>{{ .Site.Params.copyright }}</span>
-      <span><a href="https://github.com/4ndr0666" target="_blank" rel="noreferrer">github.com/4ndr0666</a></span>
+      <div class="footer-right">
+        <div id="cli-out" class="cli-out" aria-live="polite" hidden></div>
+        <form id="cortex-cli" class="cli-form" autocomplete="off">
+          <label for="cli-input" class="cli-prompt">4ndr0666@cortex &gt;</label>
+          <input id="cli-input" class="cli-input" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Cortex command input" placeholder="help">
+        </form>
+        <span><a href="https://github.com/4ndr0666" target="_blank" rel="noreferrer">github.com/4ndr0666</a></span>
+      </div>
     </footer>
   </div>
+
+  {{ partial "unix_art.html" . }}
+
+  <script>
+  (function () {
+    const form = document.getElementById('cortex-cli');
+    const input = document.getElementById('cli-input');
+    const out = document.getElementById('cli-out');
+    const modal = document.getElementById('unix-modal');
+    const closeBtn = document.getElementById('unix-close');
+    if (!form || !input || !out) return;
+
+    const routes = {
+      startx: "{{ "categories/synthetics/" | relURL }}",
+      repo: "https://github.com/4ndr0666",
+      exit: "{{ "suite/" | relURL }}",
+      suite: "{{ "suite/" | relURL }}",
+      cheats: "{{ "cheatsheets/" | relURL }}",
+      papers: "https://github.com/4ndr0666/gpt/tree/main/documentation/white_paper",
+      sipe: "https://github.com/4ndr0666/sipe",
+      meda: "https://github.com/4ndr0666/4NDR0MEDA",
+      repoforge: "https://github.com/4ndr0666/repoforge",
+      "4ndr0net": "https://github.com/4ndr0666/4ndr0net"
+    };
+    const commands = Object.keys(routes).concat(["orcid", "whois", "help", "?", "clear"]);
+    const history = [];
+    let histIdx = -1;
+
+    function showOut(msg) {
+      out.textContent = msg;
+      out.hidden = false;
+    }
+
+    function openUnixModal() {
+      if (!modal) return;
+      out.hidden = true;
+      modal.hidden = false;
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeUnixModal() {
+      if (!modal) return;
+      modal.hidden = true;
+      input.focus();
+    }
+
+    if (closeBtn) closeBtn.addEventListener('click', closeUnixModal);
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeUnixModal();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal && !modal.hidden) {
+        closeUnixModal();
+      }
+    });
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const val = input.value.trim().toLowerCase();
+        if (!val) return;
+        const hits = commands.filter(function (c) { return c.startsWith(val); });
+        if (hits.length === 1) {
+          input.value = hits[0];
+        } else if (hits.length > 1) {
+          showOut(hits.join(' · '));
+        }
+      } else if (e.key === 'ArrowUp') {
+        if (history.length && histIdx > 0) {
+          e.preventDefault();
+          histIdx -= 1;
+          input.value = history[histIdx];
+        }
+      } else if (e.key === 'ArrowDown') {
+        if (history.length && histIdx < history.length - 1) {
+          e.preventDefault();
+          histIdx += 1;
+          input.value = history[histIdx];
+        } else if (histIdx === history.length - 1) {
+          histIdx = history.length;
+          input.value = '';
+        }
+      }
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const raw = input.value.trim();
+      const cmd = raw.toLowerCase().split(/\s+/)[0] || '';
+      input.value = '';
+      if (!cmd) return;
+      history.push(raw);
+      histIdx = history.length;
+
+      if (Object.prototype.hasOwnProperty.call(routes, cmd)) {
+        window.location.href = routes[cmd];
+        return;
+      }
+      if (cmd === 'clear') {
+        openUnixModal();
+        return;
+      }
+      if (cmd === 'help' || cmd === '?') {
+        showOut('startx · repo · exit · suite · cheats · papers · sipe · meda · repoforge · 4ndr0net · orcid · whois · clear');
+        return;
+      }
+      if (cmd === 'whois') {
+        showOut('4ndr0666 :: Alejandro V Gutierrez · ORCID 0009-0008-0976-3895');
+        return;
+      }
+      if (cmd === 'orcid') {
+        const id = '0009-0008-0976-3895';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(id).then(function () {
+            showOut('ORCID ' + id + ' copied (https://orcid.org/' + id + ')');
+          }).catch(function () {
+            showOut('ORCID: https://orcid.org/' + id);
+          });
+        } else {
+          showOut('ORCID: https://orcid.org/' + id);
+        }
+        return;
+      }
+      showOut('unknown: ' + cmd + ' (type help)');
+    });
+  })();
+  </script>
 </body>
 </html>

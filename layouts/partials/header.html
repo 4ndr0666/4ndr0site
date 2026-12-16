@@ -1,4 +1,5 @@
 {{ "" | safeHTML }}
+{{ $isNeutral := and .File (eq .File.ContentBaseName "Ssh_cheater") }}
 <header class="sticky-top 4ndr0-header">
   <div class="container">
     <nav class="navbar navbar-expand-lg navbar-dark bg-transparent px-0">
@@ -15,7 +16,7 @@
       <div class="collapse navbar-collapse text-center align-items-center" id="navigation">
         {{ $menu_align:= site.Params.menu_align }}
 
-        {{ if site.Params.search }}
+        {{ if and site.Params.search (not $isNeutral) }}
           {{ if eq $menu_align "right" }}
           <ul class="navbar-nav ms-auto me-auto me-lg-0 align-items-center">
           {{ else if eq $menu_align "left" }}
@@ -27,6 +28,14 @@
           <ul class="navbar-nav ms-auto me-auto me-lg-0 align-items-center">
         {{ end }}
 
+          {{ if $isNeutral }}
+            <li class="nav-item">
+              <a class="nav-link hud-link" href="{{ "cheatsheets/" | relURL }}">&larr; Cheat Sheets</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link hud-link" href="{{ "" | relURL }}">Home</a>
+            </li>
+          {{ else }}
           {{ range site.Menus.main }}
             {{ if .HasChildren }}
             <li class="nav-item dropdown">
@@ -44,6 +53,7 @@
               <a class="nav-link hud-link" href="{{ .URL | absLangURL }}">{{ .Name }}</a>
             </li>
             {{ end }}
+          {{ end }}
           {{ end }}
 
           {{ if .IsTranslated }}
@@ -78,7 +88,7 @@
             {{- end -}}
           </button>
 
-          {{ if site.Params.search }}
+          {{ if and site.Params.search (not $isNeutral) }}
             {{ $search_layout := site.Params.header_search_layout }}
             {{ if eq $search_layout "expanded" }}
               <div class="d-flex border-hud search-container glass-panel">

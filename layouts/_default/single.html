@@ -1,6 +1,7 @@
 {{ define "main" }}
 
 {{ $blogSections := slice "post" "posts" "blog" "blogs" "news" "categories" "tags" }}
+{{ $isNeutral := and .File (eq .File.ContentBaseName "Ssh_cheater") }}
 {{ if in $blogSections .Section }}
 
 {{ $sidebar := site.Params.sidebar }}
@@ -41,7 +42,7 @@
                 <span class="meta-label">READ_TIME:</span>
                 <span class="meta-value">{{ .ReadingTime }} MIN</span>
               </div>
-              {{ if .Params.Categories }}
+              {{ if and .Params.Categories (not $isNeutral) }}
                 <div class="meta-divider d-none d-md-block">|</div>
                 <div class="meta-item">
                   <span class="meta-label">SECTOR:</span>
@@ -74,6 +75,7 @@
             {{ .Content }}
           </div>
 
+{{ if not $isNeutral }}
           <div class="node-footer-meta pt-4 border-top border-hud" style="border-color: var(--accent-cyan-border-idle) !important;">
             <div class="node-tags">
               {{range .Params.Tags }}
@@ -81,10 +83,11 @@
               {{ end }}
             </div>
           </div>
+          {{ end }}
         </div>
 
         {{ $related := site.RegularPages.Related . | first 5 }}
-        {{ if $related }}
+        {{ if and $related (not $isNeutral) }}
         <div class="glass-panel hud-related mb-4 p-4">
           <h3 class="hud-section-title mb-4">CROSS_REFERENCE_NODES</h3>
           <ul class="list-unstyled related-post-list mb-0">
